@@ -1,90 +1,33 @@
-SSH Tunnel Script (JC01)
-📌 Overview
+# SSH Tunnel Manager for Android
 
-This project provides a Bash script to create and manage SSH tunnels, allowing secure access to remote services (such as Remote Desktop, applications, or Proxmox) from external networks.
+Bash scripts for Termux/Android that maintain SSH local port forwards and can be combined with a rooted Android routing script.
 
-It is especially useful to bypass network restrictions or security policies that block direct inbound connections.
+## Security
 
-⚙️ Features
-Create multiple SSH tunnels in a single command
-Support for multiple local-to-remote port mappings
-Simple start/stop/restart control
-Runs in background mode
-Uses sshpass for password-based authentication
-🧾 Script Information
-Field	Value
-Code	JC01
-Author	Jaison Carvalho
-Version	1.0
-Date	22/03/2026
-📂 Configuration
+This repository intentionally contains no real credentials, public IPs, private addresses, or Tailscale addresses. Keep personal settings in the ignored `config.sh` file.
 
-Edit the following variables in the script:
+Password authentication is supported for compatibility, but SSH keys are strongly recommended. Do not bind to `0.0.0.0` unless the forwarded ports are protected by a firewall and you understand the exposure.
 
-SSH_USER="your_ssh_user"
-SSH_SERVER="your_ssh_server"
-SSH_PORT="your_ssh_port"
-SSH_PASS="your_ssh_password"
-🔁 Tunnel Mapping
+## Setup
 
-Define your local and remote mappings:
+```bash
+pkg install openssh sshpass util-linux
+cp config.example.sh config.sh
+nano config.sh
+chmod 700 config.sh tunnel.sh
+./tunnel.sh start
+```
 
-TUNNEL1_LOCAL="0.0.0.0:8888"
-TUNNEL1_REMOTE="Application_remote_ip1:Application_remote_port1"
+`config.sh` must define `SSH_USER`, `SSH_SERVER`, `SSH_PORT`, `SSH_PASS`, `TUNNEL_LOCAL_IP`, `PORTS`, `DESTINATIONS`, and `NAMES`. The arrays must have matching lengths.
 
-TUNNEL2_LOCAL="0.0.0.0:8889"
-TUNNEL2_REMOTE="Application_remote_ip2:Application_remote_port2"
+## Commands
 
-TUNNEL3_LOCAL="0.0.0.0:8890"
-TUNNEL3_REMOTE="Application_remote_ip3:Application_remote_port3"
+```text
+./tunnel.sh start|stop|restart|status|log
+```
 
-TUNNEL4_LOCAL="0.0.0.0:8006"
-TUNNEL4_REMOTE="Application_remote_ip4:Application_remote_port4"
-🚀 Usage
-▶️ Start tunnels
-./script.sh start
-⏹️ Stop tunnels
-./script.sh stop
-🔄 Restart tunnels
-./script.sh restart
-📦 Requirements
+`start.sh` and `vpn-router.sh` are optional integration scripts for Android/Termux. Review their routing rules and required interfaces before use; they require root and may disrupt existing tethering or firewall configuration.
 
-Install dependencies:
+## License
 
-sudo apt update
-sudo apt install sshpass openssh-client -y
-🔐 Security Considerations
-
-⚠️ This script uses password authentication (sshpass), which is not recommended for production environments.
-
-Recommended improvements:
-Use SSH key-based authentication instead of passwords
-Restrict access using firewall rules
-Avoid exposing sensitive ports externally (0.0.0.0)
-Use VPN (e.g., Tailscale) for safer access
-🧠 How It Works
-Uses SSH local port forwarding (ssh -L)
-Enables external access via GatewayPorts=yes
-Runs in background mode (-f -N)
-Identifies and kills active tunnel processes using:
-ps
-grep
-awk
-kill
-🛠️ Possible Improvements
-Add logging (log file output)
-Create a systemd service for auto-start
-Implement tunnel health checks
-Replace sshpass with SSH key authentication
-Externalize configuration using .env
-📄 License
-
-This project is free to use and modify.
-
-🤝 Contributing
-
-Feel free to fork this repository and submit pull requests with improvements.
-
-📬 Contact
-
-Author: Jaison Carvalho
+Free to use and modify. Review the scripts and your local network policy before deployment.
